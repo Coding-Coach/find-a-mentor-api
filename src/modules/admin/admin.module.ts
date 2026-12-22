@@ -6,6 +6,7 @@ import { DatabaseModule } from '../../database/database.module';
 import { EmailService } from '../email/email.service';
 import { UsersService } from '../common/users.service';
 import { MentorshipsService } from '../mentorships/mentorships.service';
+import { UserDeletionService } from '../common/user-deletion.service';
 
 /**
  * Admin module, Endpoints in this module are
@@ -14,6 +15,12 @@ import { MentorshipsService } from '../mentorships/mentorships.service';
 @Module({
   imports: [DatabaseModule, CommonModule, EmailService],
   controllers: [AdminController],
-  providers: [MentorsService, EmailService, UsersService, MentorshipsService],
+  providers: [
+    MentorsService,
+    EmailService,
+    UsersService,
+    MentorshipsService,
+    UserDeletionService,
+  ],
 })
 export class AdminModule {}

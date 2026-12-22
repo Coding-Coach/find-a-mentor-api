@@ -29,10 +29,9 @@ import { UserRecordDto } from '../common/dto/user-record.dto';
 import { UsersService } from '../common/users.service';
 import { Auth0Service } from '../common/auth0.service';
 import { FileService } from '../common/file.service';
-import { MentorsService } from '../common/mentors.service';
+import { UserDeletionService } from '../common/user-deletion.service';
 import { Role, User } from '../common/interfaces/user.interface';
 import { EmailService } from '../email/email.service';
-import { Template } from '../email/interfaces/email.interface';
 import { ListDto } from '../lists/dto/list.dto';
 import { ListsService } from '../lists/lists.service';
 import { filterImages } from '../../utils/mimes';
@@ -46,11 +45,11 @@ export class UsersController {
   constructor(
     private readonly usersService: UsersService,
     private readonly emailService: EmailService,
-    private readonly mentorService: MentorsService,
     private readonly auth0Service: Auth0Service,
     private readonly listsService: ListsService,
     private readonly fileService: FileService,
     private readonly mentorshipsService: MentorshipsService,
+    private readonly userDeletionService: UserDeletionService,
   ) {}
 
   @ApiOperation({ title: 'Return all registered users' })
@@ -278,28 +277,13 @@ export class UsersController {
     }
 
     try {
-      // Remove all records from our database
-      await this.mentorService.removeAllApplicationsByUserId(params.id);
-      const res: any = await this.usersService.remove(params.id);
-
-      // Remove the user from auth0
-      const auth0: any = await this.auth0Service.getAdminAccessToken();
-      await this.auth0Service.deleteUser(auth0.access_token, user.auth0Id);
-
-      // Send email to the deleted user
-      if (res.ok && current.roles.includes(Role.ADMIN)) {
-        const emailData = {
-          to: user.email,
-          templateId: Template.USER_DELETED,
-          dynamic_template_data: {
-            reason: params.reason,
-          },
-        };
-        this.emailService.send(emailData);
-      }
+      const success = await this.userDeletionService.delete(user, {
+        notify: current.roles.includes(Role.ADMIN),
+        reason: params.reason,
+      });
 
       return {
-        success: res.ok === 1,
+        success,
       };
     } catch (error) {
       return {

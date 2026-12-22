@@ -10,6 +10,7 @@ import { FileService } from '../../common/file.service';
 import { UserDto } from '../../common/dto/user.dto';
 import { User, Role } from '../../common/interfaces/user.interface';
 import { MentorshipsService } from '../../mentorships/mentorships.service';
+import { UserDeletionService } from '../../common/user-deletion.service';
 
 class ServiceMock {}
 
@@ -21,6 +22,9 @@ class ObjectIdMock {
   }
   equals(value) {
     return this.current === value.current;
+  }
+  toString() {
+    return this.current;
   }
 }
 
@@ -38,6 +42,7 @@ describe('modules/users/UsersController', () => {
     const module = await Test.createTestingModule({
       controllers: [UsersController],
       providers: [
+        UserDeletionService,
         {
           provide: UsersService,
           useValue: new ServiceMock(),

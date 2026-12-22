@@ -8,6 +8,7 @@ import { ListsModule } from '../lists/lists.module';
 import { ListsService } from '../lists/lists.service';
 import { EmailService } from '../email/email.service';
 import { MentorshipsService } from '../mentorships/mentorships.service';
+import { UserDeletionService } from '../common/user-deletion.service';
 
 @Module({
   imports: [DatabaseModule, EmailService, CommonModule, ListsModule],
@@ -18,6 +19,7 @@ import { MentorshipsService } from '../mentorships/mentorships.service';
     EmailService,
     ListsService,
     MentorshipsService,
+    UserDeletionService,
   ],
 })
 export class UsersModule {}
